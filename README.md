@@ -4,25 +4,27 @@ This project measures a repeatable, low-cost pipeline for investigating dependen
 
 ## Latest results
 
-The latest recorded run scanned all ten repositories and extracted package data from all ten. It found **15 advisory matches** across two repositories; the other eight had package data and no known matches at scan time. **0 repositories returned no package data.**
+The latest recorded run covered nine regular public repositories plus one deliberately vulnerable positive control. All ten returned package data. The scanner found **53 advisory matches** in total: **38 in the control**, **14 in Apache Log4j2's own modules**, and **1 in the standalone Spring MVC application** [simplyi/springmvc-ws](https://github.com/simplyi/springmvc-ws). The other seven regular repositories had package data and no known matches at scan time. **0 repositories returned no package data.**
 
 | Repository | Package records | Advisory matches |
 |---|---:|---:|
 | [simplyi/springmvc-ws](https://github.com/simplyi/springmvc-ws) | 15 | 1 |
 | [spring-projects/spring-petclinic](https://github.com/spring-projects/spring-petclinic) | 22 | 0 |
 | [spring-petclinic/spring-petclinic-rest](https://github.com/spring-petclinic/spring-petclinic-rest) | 26 | 0 |
-| [apache/commons-lang](https://github.com/apache/commons-lang) | 5 | 0 |
+| [david-wiggs/test-resolved-vulnerabilities-java](https://github.com/david-wiggs/test-resolved-vulnerabilities-java) *(positive control)* | 10 | 38 |
 | [FasterXML/jackson-databind](https://github.com/FasterXML/jackson-databind) | 6 | 0 |
 | [apache/commons-text](https://github.com/apache/commons-text) | 11 | 0 |
 | [apache/commons-io](https://github.com/apache/commons-io) | 8 | 0 |
 | [apache/logging-log4j2](https://github.com/apache/logging-log4j2) | 542 | 14 |
 | [square/okhttp](https://github.com/square/okhttp) | 4 | 0 |
 | [google/guava](https://github.com/google/guava) | 17 | 0 |
-| **Total** | **656** | **15** |
+| **Total** | **661** | **53** |
 
-**Cost per run:** the recorded run was `--scan-only`, so it incurred **$0.00 in model/API charges**; Ollama was not invoked. A regular run uses local Ollama and also has no per-token model API charge. The cost line excludes local hardware, electricity, and internet access.
+**Cost per run:** this recorded run was `--scan-only`, so it incurred **$0.00 in model/API charges**; Ollama was not invoked. I attempted to start the installed Ollama 0.5.1 server, but it crashes during macOS GPU discovery with `SIGTRAP` in this execution environment. A successful local Ollama run remains pending; a regular run has no per-token model API charge. This line excludes local hardware, electricity, and internet access.
 
-The full advisory table, scanned commits, cache counts, and machine-readable evidence are in [the latest report](reports/latest.md) and [JSON results](reports/latest.json). Findings are dependency/version matches, not proof that vulnerable code is reachable in production. In particular, the 14 Log4j repository matches span subproject manifests, including integration and performance-test projects, and need review in their module and dependency scope.
+The positive control's main [`pom.xml`](https://github.com/david-wiggs/test-resolved-vulnerabilities-java/blob/51a33a236cf1c7d0971abf39e3e23f07b6648e3d/pom.xml) intentionally pins old vulnerable versions such as Jackson 2.12.0, Log4j 2.14.1, and Commons Text 1.9. Its 38 matches are the expected detector check, not a production-project result. Outside that control, only one standalone application repo had a match. The 14 Log4j findings are from Log4j2's own modules: six from `log4j-core-its`, three from `log4j-perf-test`, four from `log4j-spring-boot`, and one from `log4j-spring-cloud-config-client`. They are not 14 independent affected applications; review each module and dependency scope before inferring production exposure.
+
+The full advisory table, scanned commits, cache counts, and machine-readable evidence are in [the latest report](reports/latest.md) and [JSON results](reports/latest.json). Findings are dependency/version matches, not proof that vulnerable code is reachable in production.
 
 ## What the pipeline evaluates
 

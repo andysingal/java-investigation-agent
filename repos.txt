@@ -1,8 +1,9 @@
-# Ten public Java GitHub repositories; one owner/repo per line.
+# Nine public application/library repositories plus one deliberately vulnerable
+# Maven positive control; one owner/repo per line.
 simplyi/springmvc-ws
 spring-projects/spring-petclinic
 spring-petclinic/spring-petclinic-rest
-apache/commons-lang
+david-wiggs/test-resolved-vulnerabilities-java
 FasterXML/jackson-databind
 apache/commons-text
 apache/commons-io

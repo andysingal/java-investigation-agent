@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scan five Java GitHub repositories with OSV-Scanner and local Ollama."""
+"""Scan ten Java GitHub repositories with OSV-Scanner and local Ollama."""
 
 from __future__ import annotations
 
@@ -23,6 +23,7 @@ REPOS_DIR = ROOT / "repos"
 CACHE_DIR = ROOT / "cache"
 REPORT_DIR = ROOT / "reports"
 DEFAULT_MODEL = "qwen2.5:3b"
+POSITIVE_CONTROL_REPOS = {"david-wiggs/test-resolved-vulnerabilities-java"}
 CACHE_HOURS = 24
 SCAN_FORMAT_VERSION = 2
 SUPPORTED_MANIFESTS = {"pom.xml", "gradle.lockfile", "buildscript-gradle.lockfile", "verification-metadata.xml"}
@@ -162,6 +163,19 @@ def findings_from(scan: dict) -> tuple[int, list[dict]]:
     return package_count, findings
 
 
+def normalize_scan_paths(scan: dict, repo_path: Path) -> None:
+    """Keep evidence paths portable in cache and published reports."""
+    for result in scan.get("results", []):
+        source = result.get("source", {})
+        raw_path = source.get("path")
+        if not raw_path:
+            continue
+        try:
+            source["path"] = Path(raw_path).resolve().relative_to(repo_path.resolve()).as_posix()
+        except (OSError, ValueError):
+            pass
+
+
 def ollama_summary(host: str, model: str, repo: str, commit: str, package_count: int, findings: list[dict]) -> dict:
     message = {
         "repository": repo,
@@ -238,6 +252,8 @@ def analyze_repo(repo: str, path: Path, commit: str, scanner_version: str, model
             scan_time = datetime.now(timezone.utc).isoformat(timespec="seconds")
         cache["cached_at_epoch"] = time.time()
 
+    normalize_scan_paths(scan, path)
+
     # Save the advisory scan before asking the local model, so an Ollama hiccup
     # does not force an unchanged repository to be queried again.
     cache.update({
@@ -274,6 +290,7 @@ def analyze_repo(repo: str, path: Path, commit: str, scanner_version: str, model
 
     record = {
         "repository": repo,
+        "positive_control": repo in POSITIVE_CONTROL_REPOS,
         "url": f"https://github.com/{repo}",
         "commit": commit,
         "scanner_version": scanner_version,
@@ -325,10 +342,12 @@ def markdown_report(records: list[dict], model: str, use_model: bool) -> str:
     for record in records:
         status = {"findings": "Findings", "no_known_matches": "No known matches", "no_package_data": "No package data", "error": "Error"}.get(record["status"], record["status"])
         cache_status = "scan + summary" if record.get("scan_cache_hit") and record.get("summary_cache_hit") else ("scan" if record.get("scan_cache_hit") else "—")
-        lines.append(f"| [{record['repository']}]({record['url']}) | `{record.get('commit', '')[:10]}` | {record.get('manifest_count', 0)} | {record.get('package_count', 0)} | {record.get('finding_count', 0)} | {status} | {cache_status} |")
-    lines += ["", "> A clean result only means OSV-Scanner found no known advisory match in the package data it extracted. It is not a guarantee that the repository is secure.", ""]
+        role = " (positive control)" if record.get("positive_control") else ""
+        lines.append(f"| [{record['repository']}]({record['url']}){role} | `{record.get('commit', '')[:10]}` | {record.get('manifest_count', 0)} | {record.get('package_count', 0)} | {record.get('finding_count', 0)} | {status} | {cache_status} |")
+    lines += ["", "> Positive control: `david-wiggs/test-resolved-vulnerabilities-java` intentionally pins vulnerable dependencies in its main Maven build. Its matches demonstrate detection and are excluded from real-project findings.", "", "> A clean result only means OSV-Scanner found no known advisory match in the package data it extracted. It is not a guarantee that the repository is secure.", ""]
     for record in records:
-        lines += [f"## {record['repository']}", "", f"Commit: `{record.get('commit', 'unknown')}`  ", f"Scan time: {record.get('scanned_at', 'unknown')}", ""]
+        heading = record["repository"] + (" — positive control" if record.get("positive_control") else "")
+        lines += [f"## {heading}", "", f"Commit: `{record.get('commit', 'unknown')}`  ", f"Scan time: {record.get('scanned_at', 'unknown')}", ""]
         if record["status"] == "error":
             lines += [f"Scan error: {record['error']}", ""]
             continue

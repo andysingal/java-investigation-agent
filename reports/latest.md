@@ -1,10 +1,10 @@
 # Ten-repository Java dependency security scan
 
-Generated: 2026-12-13 09:34 UTC  
+Generated: 2026-12-13 10:47 UTC  
 Local model: `Ollama skipped (scan-only)`  
 Vulnerability data: OSV-Scanner / OSV.dev
 
-**Scorecard:** 10/10 repositories scanned · 656 package records · 15 advisory matches · 10 OSV cache hits · 0 summary cache hits
+**Scorecard:** 10/10 repositories scanned · 661 package records · 53 advisory matches · 10 OSV cache hits · 0 summary cache hits
 **Cost per run:** $0.00 in model/API charges (scan-only; Ollama was not invoked).
 
 | Repository | Commit | Manifests | Package records | Findings | Scan status | Cache |
@@ -12,13 +12,15 @@ Vulnerability data: OSV-Scanner / OSV.dev
 | [simplyi/springmvc-ws](https://github.com/simplyi/springmvc-ws) | `6133828787` | 1 | 15 | 1 | Findings | scan |
 | [spring-projects/spring-petclinic](https://github.com/spring-projects/spring-petclinic) | `1a87d2987d` | 1 | 22 | 0 | No known matches | scan |
 | [spring-petclinic/spring-petclinic-rest](https://github.com/spring-petclinic/spring-petclinic-rest) | `476026ae8b` | 1 | 26 | 0 | No known matches | scan |
-| [apache/commons-lang](https://github.com/apache/commons-lang) | `9642c93f4b` | 1 | 5 | 0 | No known matches | scan |
+| [david-wiggs/test-resolved-vulnerabilities-java](https://github.com/david-wiggs/test-resolved-vulnerabilities-java) (positive control) | `51a33a236c` | 1 | 10 | 38 | Findings | scan |
 | [FasterXML/jackson-databind](https://github.com/FasterXML/jackson-databind) | `4aebf76b3d` | 1 | 6 | 0 | No known matches | scan |
 | [apache/commons-text](https://github.com/apache/commons-text) | `e11ec46d5c` | 1 | 11 | 0 | No known matches | scan |
 | [apache/commons-io](https://github.com/apache/commons-io) | `c70a6d1dd0` | 1 | 8 | 0 | No known matches | scan |
 | [apache/logging-log4j2](https://github.com/apache/logging-log4j2) | `d0f71b6b01` | 39 | 542 | 14 | Findings | scan |
 | [square/okhttp](https://github.com/square/okhttp) | `86886b5856` | 1 | 4 | 0 | No known matches | scan |
 | [google/guava](https://github.com/google/guava) | `c4f943ce26` | 14 | 17 | 0 | No known matches | scan |
+
+> Positive control: `david-wiggs/test-resolved-vulnerabilities-java` intentionally pins vulnerable dependencies in its main Maven build. Its matches demonstrate detection and are excluded from real-project findings.
 
 > A clean result only means OSV-Scanner found no known advisory match in the package data it extracted. It is not a guarantee that the repository is secure.
 
@@ -47,12 +49,53 @@ Scan time: 2026-12-13T09:32:29+00:00
 
 OSV-Scanner found no known advisory matches among 26 extracted package records at scan time. This does not establish that the repository is secure.
 
-## apache/commons-lang
+## david-wiggs/test-resolved-vulnerabilities-java — positive control
 
-Commit: `9642c93f4bc74afbb73284c727eda244e13553b9`  
-Scan time: 2026-12-13T09:32:32+00:00
+Commit: `51a33a236cf1c7d0971abf39e3e23f07b6648e3d`  
+Scan time: 2026-12-13T10:43:47+00:00
 
-OSV-Scanner found no known advisory matches among 5 extracted package records at scan time. This does not establish that the repository is secure.
+OSV-Scanner matched 38 known advisories among 10 extracted package records. Review the advisory links and fixed versions below.
+
+| Advisory | Package | Version | CVSS vector | Fixed version | Source |
+|---|---|---:|---|---|---|
+| [GHSA-3wrr-7qpf-2prh (CVE-2026-50193)](https://osv.dev/GHSA-3wrr-7qpf-2prh) | `com.fasterxml.jackson.core:jackson-databind` | `2.12.0` | CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H | `2.14.0` | `pom.xml` |
+| [GHSA-3x8x-79m2-3w2w (CVE-2021-46877)](https://osv.dev/GHSA-3x8x-79m2-3w2w) | `com.fasterxml.jackson.core:jackson-databind` | `2.12.0` | CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H | `2.12.6, 2.13.1` | `pom.xml` |
+| [GHSA-57j2-w4cx-62h2 (CVE-2020-36518)](https://osv.dev/GHSA-57j2-w4cx-62h2) | `com.fasterxml.jackson.core:jackson-databind` | `2.12.0` | CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H | `2.12.6.1, 2.13.2.1` | `pom.xml` |
+| [GHSA-5gvw-p9qm-jgwh (CVE-2026-59889)](https://osv.dev/GHSA-5gvw-p9qm-jgwh) | `com.fasterxml.jackson.core:jackson-databind` | `2.12.0` | CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N | `2.18.9, 2.21.5, 2.22.1` | `pom.xml` |
+| [GHSA-5jmj-h7xm-6q6v (CVE-2026-54515)](https://osv.dev/GHSA-5jmj-h7xm-6q6v) | `com.fasterxml.jackson.core:jackson-databind` | `2.12.0` | CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N | `2.18.9, 2.21.5, 2.22.1, 3.1.4` | `pom.xml` |
+| [GHSA-cxp5-3px4-pw24 (CVE-2026-91777)](https://osv.dev/GHSA-cxp5-3px4-pw24) | `com.fasterxml.jackson.core:jackson-databind` | `2.12.0` | CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H | `2.18.11, 2.21.7, 2.22.3` | `pom.xml` |
+| [GHSA-gx83-3vf8-gh7j (CVE-2026-83557)](https://osv.dev/GHSA-gx83-3vf8-gh7j) | `com.fasterxml.jackson.core:jackson-databind` | `2.12.0` | CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L | `2.18.10, 2.21.6, 2.22.2` | `pom.xml` |
+| [GHSA-hgj6-7826-r7m5 (CVE-2026-54514)](https://osv.dev/GHSA-hgj6-7826-r7m5) | `com.fasterxml.jackson.core:jackson-databind` | `2.12.0` | CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N | `2.18.8, 2.21.4` | `pom.xml` |
+| [GHSA-j3rv-43j4-c7qm (CVE-2026-54512)](https://osv.dev/GHSA-j3rv-43j4-c7qm) | `com.fasterxml.jackson.core:jackson-databind` | `2.12.0` | CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H | `2.18.8, 2.21.4, 3.1.4` | `pom.xml` |
+| [GHSA-jjjh-jjxp-wpff (CVE-2022-42003)](https://osv.dev/GHSA-jjjh-jjxp-wpff) | `com.fasterxml.jackson.core:jackson-databind` | `2.12.0` | CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H | `2.12.7.1, 2.13.4.2` | `pom.xml` |
+| [GHSA-rgv9-q543-rqg4 (CVE-2022-42004)](https://osv.dev/GHSA-rgv9-q543-rqg4) | `com.fasterxml.jackson.core:jackson-databind` | `2.12.0` | CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H | `2.12.7.1, 2.13.4` | `pom.xml` |
+| [GHSA-rmj7-2vxq-3g9f (CVE-2026-54513)](https://osv.dev/GHSA-rmj7-2vxq-3g9f) | `com.fasterxml.jackson.core:jackson-databind` | `2.12.0` | CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H | `2.18.8, 2.21.4, 3.1.4` | `pom.xml` |
+| [GHSA-vvgp-rfg2-7rr6 (CVE-2026-77310)](https://osv.dev/GHSA-vvgp-rfg2-7rr6) | `com.fasterxml.jackson.core:jackson-databind` | `2.12.0` | CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N | `2.18.9, 2.21.5, 2.22.1` | `pom.xml` |
+| [GHSA-wjgm-6hv5-3cvf (CVE-2026-19032)](https://osv.dev/GHSA-wjgm-6hv5-3cvf) | `com.fasterxml.jackson.core:jackson-databind` | `2.12.0` | CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L | `2.18.10, 2.21.6, 2.22.2` | `pom.xml` |
+| [GHSA-wv8q-qhhj-9h54 (CVE-2026-91776)](https://osv.dev/GHSA-wv8q-qhhj-9h54) | `com.fasterxml.jackson.core:jackson-databind` | `2.12.0` | CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H | `2.18.11, 2.21.7, 2.22.3` | `pom.xml` |
+| [GHSA-22wj-vf5f-wrvj (CVE-2022-45868)](https://osv.dev/GHSA-22wj-vf5f-wrvj) | `com.h2database:h2` | `1.4.200` | CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H | `2.2.220` | `pom.xml` |
+| [GHSA-45hx-wfhj-473x (CVE-2022-23221)](https://osv.dev/GHSA-45hx-wfhj-473x) | `com.h2database:h2` | `1.4.200` | CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H | `2.1.210` | `pom.xml` |
+| [GHSA-7rpj-hg47-cx62 (CVE-2021-23463, SNYK-JAVA-COMH2DATABASE-1769238)](https://osv.dev/GHSA-7rpj-hg47-cx62) | `com.h2database:h2` | `1.4.200` | CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:H | `2.0.202` | `pom.xml` |
+| [GHSA-h376-j262-vhq6 (CVE-2021-42392)](https://osv.dev/GHSA-h376-j262-vhq6) | `com.h2database:h2` | `1.4.200` | CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H | `2.0.206` | `pom.xml` |
+| [GHSA-6hgm-866r-3cjv (CVE-2015-6420)](https://osv.dev/GHSA-6hgm-866r-3cjv) | `commons-collections:commons-collections` | `3.2.1` | — | `3.2.2` | `pom.xml` |
+| [GHSA-fjq5-5j5f-mvxh (CVE-2015-7501)](https://osv.dev/GHSA-fjq5-5j5f-mvxh) | `commons-collections:commons-collections` | `3.2.1` | CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H | `3.2.2` | `pom.xml` |
+| [GHSA-599f-7c49-w659 (CVE-2022-42889)](https://osv.dev/GHSA-599f-7c49-w659) | `org.apache.commons:commons-text` | `1.9` | CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H | `1.10.0` | `pom.xml` |
+| [GHSA-qv9r-c865-cp47 (CVE-2026-49844)](https://osv.dev/GHSA-qv9r-c865-cp47) | `org.apache.logging.log4j:log4j-api` | `2.14.1` | CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:N/SC:N/SI:L/SA:N | `2.25.5, 2.26.1` | `pom.xml` |
+| [GHSA-3pxv-7cmr-fjr4 (CVE-2026-34480)](https://osv.dev/GHSA-3pxv-7cmr-fjr4) | `org.apache.logging.log4j:log4j-core` | `2.14.1` | CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:N/SI:L/SA:N | `2.25.4` | `pom.xml` |
+| [GHSA-6hg6-v5c8-fphq (CVE-2026-34477)](https://osv.dev/GHSA-6hg6-v5c8-fphq) | `org.apache.logging.log4j:log4j-core` | `2.14.1` | CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:L/SA:N | `2.25.4` | `pom.xml` |
+| [GHSA-7rjr-3q55-vv33 (CVE-2021-45046)](https://osv.dev/GHSA-7rjr-3q55-vv33) | `org.apache.logging.log4j:log4j-core` | `2.14.1` | CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:H/A:H | `2.12.2, 2.16.0, 2.3.1` | `pom.xml` |
+| [GHSA-8489-44mv-ggj8 (CVE-2021-44832)](https://osv.dev/GHSA-8489-44mv-ggj8) | `org.apache.logging.log4j:log4j-core` | `2.14.1` | CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:H/I:H/A:H | `2.12.4, 2.17.1, 2.3.2` | `pom.xml` |
+| [GHSA-h383-gmxw-35v2 (CVE-2026-34479)](https://osv.dev/GHSA-h383-gmxw-35v2) | `org.apache.logging.log4j:log4j-core` | `2.14.1` | CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:N/SI:L/SA:N | `2.25.4` | `pom.xml` |
+| [GHSA-jfh8-c2jp-5v3q (CVE-2021-44228)](https://osv.dev/GHSA-jfh8-c2jp-5v3q) | `org.apache.logging.log4j:log4j-core` | `2.14.1` | CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H/E:H | `2.12.2, 2.15.0, 2.3.1` | `pom.xml` |
+| [GHSA-p6xc-xr62-6r2g (CVE-2021-45105)](https://osv.dev/GHSA-p6xc-xr62-6r2g) | `org.apache.logging.log4j:log4j-core` | `2.14.1` | CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:N/I:N/A:H | `2.12.3, 2.17.0, 2.3.1` | `pom.xml` |
+| [GHSA-vc5p-v9hr-52mj (CVE-2025-68161)](https://osv.dev/GHSA-vc5p-v9hr-52mj) | `org.apache.logging.log4j:log4j-core` | `2.14.1` | CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:L/SA:N | `2.25.3` | `pom.xml` |
+| [GHSA-3mc7-4q67-w48m (CVE-2022-25857)](https://osv.dev/GHSA-3mc7-4q67-w48m) | `org.yaml:snakeyaml` | `1.27` | CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H | `1.31` | `pom.xml` |
+| [GHSA-98wm-3w3q-mw94 (CVE-2022-38751)](https://osv.dev/GHSA-98wm-3w3q-mw94) | `org.yaml:snakeyaml` | `1.27` | CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H | `1.31` | `pom.xml` |
+| [GHSA-9w3m-gqgf-c4p9 (CVE-2022-38752)](https://osv.dev/GHSA-9w3m-gqgf-c4p9) | `org.yaml:snakeyaml` | `1.27` | CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H | `1.32` | `pom.xml` |
+| [GHSA-c4r9-r8fh-9vj2 (CVE-2022-38749)](https://osv.dev/GHSA-c4r9-r8fh-9vj2) | `org.yaml:snakeyaml` | `1.27` | CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H | `1.31` | `pom.xml` |
+| [GHSA-hhhw-99gj-p3c3 (CVE-2022-38750)](https://osv.dev/GHSA-hhhw-99gj-p3c3) | `org.yaml:snakeyaml` | `1.27` | CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H | `1.31` | `pom.xml` |
+| [GHSA-mjmj-j48q-9wg2 (CVE-2022-1471)](https://osv.dev/GHSA-mjmj-j48q-9wg2) | `org.yaml:snakeyaml` | `1.27` | CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:L | `2.0` | `pom.xml` |
+| [GHSA-w37g-rhq8-7m4j (CVE-2022-41854)](https://osv.dev/GHSA-w37g-rhq8-7m4j) | `org.yaml:snakeyaml` | `1.27` | CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H | `1.32` | `pom.xml` |
 
 ## FasterXML/jackson-databind
 
