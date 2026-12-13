@@ -1,0 +1,6 @@
+repos/
+cache/
+reports/*
+!reports/latest.md
+!reports/latest.json
+__pycache__/

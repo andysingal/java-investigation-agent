@@ -1,0 +1,11 @@
+# Ten public Java GitHub repositories; one owner/repo per line.
+simplyi/springmvc-ws
+spring-projects/spring-petclinic
+spring-petclinic/spring-petclinic-rest
+apache/commons-lang
+FasterXML/jackson-databind
+apache/commons-text
+apache/commons-io
+apache/logging-log4j2
+square/okhttp
+google/guava
