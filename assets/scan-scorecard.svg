@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">Java dependency advisory scan scorecard</title>
+  <desc id="desc">Ten repositories scanned, 661 package records, 53 advisory matches. 38 findings are from the positive control, 14 from Log4j2 modules, and one from a standalone application. Local model API cost was zero dollars.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101827"/><stop offset="1" stop-color="#172d3d"/></linearGradient>
+    <linearGradient id="accent" x1="0" x2="1"><stop stop-color="#34d399"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+    <style>
+      .sans{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.muted{fill:#a8b8c6}.white{fill:#f4f8fb}.eyebrow{font-size:15px;font-weight:700;letter-spacing:2px}.big{font-size:50px;font-weight:750}.label{font-size:17px;font-weight:600}.small{font-size:14px}.row{font-size:17px;font-weight:600}
+    </style>
+  </defs>
+  <rect width="1200" height="520" rx="28" fill="url(#bg)"/>
+  <circle cx="1080" cy="-20" r="210" fill="#22d3ee" opacity=".07"/><circle cx="50" cy="510" r="250" fill="#34d399" opacity=".06"/>
+  <g class="sans">
+    <text x="56" y="62" class="eyebrow" fill="#6ee7b7">JAVA DEPENDENCY SECURITY · RECORDED RUN</text>
+    <text x="56" y="112" class="white" font-size="30" font-weight="700">A small, inspectable ten-repo scorecard</text>
+    <g transform="translate(56 145)">
+      <rect width="250" height="118" rx="18" fill="#ffffff" opacity=".07"/><text x="24" y="52" class="big white">10</text><text x="24" y="88" class="label muted">repositories scanned</text>
+      <rect x="270" width="250" height="118" rx="18" fill="#ffffff" opacity=".07"/><text x="294" y="52" class="big white">661</text><text x="294" y="88" class="label muted">package records</text>
+      <rect x="540" width="250" height="118" rx="18" fill="#ffffff" opacity=".07"/><text x="564" y="52" class="big white">53</text><text x="564" y="88" class="label muted">advisory matches</text>
+      <rect x="810" width="250" height="118" rx="18" fill="#ffffff" opacity=".07"/><text x="834" y="52" class="big" fill="#6ee7b7">$0</text><text x="834" y="88" class="label muted">local model API spend</text>
+    </g>
+    <text x="56" y="310" class="eyebrow muted">WHERE MATCHES APPEARED</text>
+    <g transform="translate(56 337)">
+      <text x="0" y="20" class="row white">Positive control</text><rect x="220" y="2" width="490" height="22" rx="11" fill="#263c4b"/><rect x="220" y="2" width="372" height="22" rx="11" fill="#f59e0b"/><text x="735" y="20" class="row white">38</text>
+      <text x="0" y="65" class="row white">Log4j2 modules</text><rect x="220" y="47" width="490" height="22" rx="11" fill="#263c4b"/><rect x="220" y="47" width="137" height="22" rx="11" fill="#fb7185"/><text x="735" y="65" class="row white">14</text>
+      <text x="0" y="110" class="row white">Standalone application</text><rect x="220" y="92" width="490" height="22" rx="11" fill="#263c4b"/><rect x="220" y="92" width="10" height="22" rx="5" fill="#34d399"/><text x="735" y="110" class="row white">1</text>
+    </g>
+    <text x="865" y="364" class="small muted">38 are from the</text><text x="865" y="386" class="small muted">intentional detector control.</text>
+    <text x="865" y="420" class="small muted">14 Log4j2 matches are in</text><text x="865" y="442" class="small muted">project-owned modules.</text>
+    <rect x="56" y="472" width="1088" height="1" fill="#ffffff" opacity=".15"/>
+    <text x="56" y="498" class="small muted">OSV-Scanner · local LM Studio summaries · 7/10 summaries passed evidence checks</text>
+    <text x="1140" y="498" text-anchor="end" class="small muted">2026-12-13</text>
+  </g>
+</svg>

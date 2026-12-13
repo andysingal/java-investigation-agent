@@ -2,6 +2,10 @@
 
 This project measures a repeatable, low-cost pipeline for investigating dependency advisories across a fixed set of ten public Java repositories. Its contribution is the evaluation workflow: pin each result to a commit, distinguish empty package data from a clean scan, cache expensive work, tally findings, guard model summaries against unsupported claims, and disclose exactly what a run cost. OSV-Scanner supplies advisory matches; optional local Ollama or LM Studio summaries add no per-token model API charges.
 
+![Pipeline scorecard: 10 repositories, 661 package records, 53 advisory matches, and $0 local model API spend](assets/scan-scorecard.svg)
+
+![Investigation pipeline from pinned repositories through OSV-Scanner, local summaries, evidence checks, and published reports](assets/pipeline.svg)
+
 ## Latest results
 
 The latest recorded run covered nine regular public repositories plus one deliberately vulnerable positive control. All ten returned package data. The scanner found **53 advisory matches** in total: **38 in the control**, **14 in Apache Log4j2's own modules**, and **1 in the standalone Spring MVC application** [simplyi/springmvc-ws](https://github.com/simplyi/springmvc-ws). The other seven regular repositories had package data and no known matches at scan time. **0 repositories returned no package data.**
