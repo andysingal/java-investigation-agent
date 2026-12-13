@@ -1,31 +1,44 @@
-# Ten-repository Java security scan (Ollama)
+# Java Security Advisory Investigation Pipeline
 
-This separate runner checks ten public Java repositories with OSV-Scanner and uses an Ollama model running on your Mac to summarize the results. It makes no OpenAI API calls and requires no API key. Repository source stays local; only compact scanner findings are sent to the local Ollama server. GitHub is used to clone/fetch the repos, and OSV-Scanner may contact OSV.dev and deps.dev for vulnerability and Maven dependency data.
+This project measures a repeatable, low-cost pipeline for investigating dependency advisories across a fixed set of ten public Java repositories. Its contribution is the evaluation workflow: pin each result to a commit, distinguish empty package data from a clean scan, cache expensive work, tally findings, and disclose exactly what a run cost. OSV-Scanner supplies advisory matches; optional local Ollama summaries make results easier to review without per-token API charges.
 
-## Repositories
+## Latest results
 
-The starter set is in `repos.txt`:
+The latest recorded run scanned all ten repositories and extracted package data from all ten. It found **15 advisory matches** across two repositories; the other eight had package data and no known matches at scan time. **0 repositories returned no package data.**
 
-- `simplyi/springmvc-ws` — the Spring MVC repository you chose
-- `spring-projects/spring-petclinic`
-- `spring-petclinic/spring-petclinic-rest`
-- `apache/commons-lang`
-- `FasterXML/jackson-databind`
-- `apache/commons-text`
-- `apache/commons-io`
-- `apache/logging-log4j2`
-- `square/okhttp`
-- `google/guava`
+| Repository | Package records | Advisory matches |
+|---|---:|---:|
+| [simplyi/springmvc-ws](https://github.com/simplyi/springmvc-ws) | 15 | 1 |
+| [spring-projects/spring-petclinic](https://github.com/spring-projects/spring-petclinic) | 22 | 0 |
+| [spring-petclinic/spring-petclinic-rest](https://github.com/spring-petclinic/spring-petclinic-rest) | 26 | 0 |
+| [apache/commons-lang](https://github.com/apache/commons-lang) | 5 | 0 |
+| [FasterXML/jackson-databind](https://github.com/FasterXML/jackson-databind) | 6 | 0 |
+| [apache/commons-text](https://github.com/apache/commons-text) | 11 | 0 |
+| [apache/commons-io](https://github.com/apache/commons-io) | 8 | 0 |
+| [apache/logging-log4j2](https://github.com/apache/logging-log4j2) | 542 | 14 |
+| [square/okhttp](https://github.com/square/okhttp) | 4 | 0 |
+| [google/guava](https://github.com/google/guava) | 17 | 0 |
+| **Total** | **656** | **15** |
 
-Edit `repos.txt` to use a different set of exactly ten public GitHub repositories.
+**Cost per run:** the recorded run was `--scan-only`, so it incurred **$0.00 in model/API charges**; Ollama was not invoked. A regular run uses local Ollama and also has no per-token model API charge. The cost line excludes local hardware, electricity, and internet access.
 
-## Requirements
+The full advisory table, scanned commits, cache counts, and machine-readable evidence are in [the latest report](reports/latest.md) and [JSON results](reports/latest.json). Findings are dependency/version matches, not proof that vulnerable code is reachable in production. In particular, the 14 Log4j repository matches span subproject manifests, including integration and performance-test projects, and need review in their module and dependency scope.
 
-- macOS with Git and Python 3
-- [Ollama](https://ollama.com/download) installed and running
-- [OSV-Scanner](https://google.github.io/osv-scanner/installation/) installed
+## What the pipeline evaluates
 
-Install OSV-Scanner on macOS with:
+- **Reproducible scope:** a fixed ten-repository input list, shallow-cloned default branches, with every result tied to its full commit SHA.
+- **Explicit evidence counts:** supported manifest count, extracted package records, advisory matches, scan outcome, and cache use are recorded per repository. A repository with no package data is reported separately from one with package data and zero matches.
+- **Bounded claim:** the run scans supported manifests with dependency graph resolution disabled. It reports matches for package versions present in those files; it does not claim transitive dependency coverage, runtime reachability, source-code analysis, or a clean bill of health.
+- **Cached reruns:** OSV results are cached for 24 hours per commit, scanner version, and scan format. Ollama summaries are cached by their input and model. `--refresh` forces a fresh advisory query.
+- **Cost disclosure:** every report labels whether Ollama ran and provides the corresponding model/API cost line. `--scan-only` explicitly skips model inference rather than implying it happened.
+
+This is a small, inspectable evaluation set—not a claim that ten repositories represent the Java ecosystem or that package scanning is novel. The value is making the evidence, limits, caching, and per-run cost visible and repeatable.
+
+## Setup
+
+Requirements: macOS, Git, Python 3, [Ollama](https://ollama.com/download), and [OSV-Scanner](https://google.github.io/osv-scanner/installation/).
+
+Install OSV-Scanner with Homebrew:
 
 ```bash
 brew install osv-scanner
@@ -37,53 +50,44 @@ Pull the default small local model (about 1.9 GB):
 ollama pull qwen2.5:3b
 ```
 
-Open the Ollama app before scanning. If you use Ollama from a terminal without the app, start its server in another terminal:
+Open the Ollama app before running, or start its server in a separate terminal:
 
 ```bash
 ollama serve
 ```
 
-Local model inference has no per-token API charge; the model download uses disk space and scans still need an internet connection to fetch repos and current advisory data.
-
 ## Run
 
-From this folder:
+From this repository:
 
 ```bash
 ./run.sh
 ```
 
-The first run shallow-clones the repositories, scans supported dependency manifests/lockfiles, and creates local summaries. It writes:
+The first run clones the listed repositories, scans supported dependency manifests, and produces local summaries. It writes `reports/latest.md`, `reports/latest.json`, `cache/`, and `repos/`. The clones and caches are excluded from Git; the latest reports are committed as the reproducible result snapshot.
 
-- `reports/latest.md` — ten-repo findings scorecard, per-repo details, cache hits, and a cost-per-run line
-- `reports/latest.json` — machine-readable scan results
-- `cache/` — cached scanner data and local summaries
-- `repos/` — shallow clones, updated to each repository's default branch on later runs
-
-Reruns reuse OSV results for the same commit for 24 hours, and reuse the Ollama summary when its inputs and model match. The scorecard reports how many repo scans and summaries were cached, and counts findings across the ten repositories. Its cost line reports $0.00 in model API spend for local Ollama inference; it excludes hardware and electricity. To re-query the advisory data immediately:
+To force a fresh advisory query:
 
 ```bash
 ./run.sh --refresh
 ```
 
-If Ollama is unavailable but you still want an exact scanner tally, use:
+To get scanner counts without running Ollama:
 
 ```bash
 ./run.sh --scan-only
 ```
 
-This skips model summaries and labels the cost line accordingly; it does not claim a local-model run occurred.
-
-To select another model already installed in Ollama:
+To use a different model already installed in Ollama:
 
 ```bash
 ./run.sh --model qwen2.5:7b
 ```
 
-Or set `OLLAMA_MODEL` / `OLLAMA_HOST` in the environment.
+You can also set `OLLAMA_MODEL` or `OLLAMA_HOST` in the environment. Repository selection is controlled by `repos.txt`, which should contain exactly ten public GitHub repositories.
 
-## Reading results
+## Interpretation and sources
 
-OSV-Scanner matches extracted dependency versions to known OSV advisories. The runner explicitly passes supported dependency manifest/lockfile paths, because scanning a Git root may otherwise skip it. It disables dependency graph resolution for a fast, repeatable ten-repo scorecard, so findings cover declared/resolved versions present in supported files but do not include additional transitive packages. See [supported manifests](https://google.github.io/osv-scanner/supported-languages-and-lockfiles/) and [OSV-Scanner JSON output](https://google.github.io/osv-scanner/output/).
+OSV-Scanner matches extracted dependency versions to known OSV advisories. This runner passes supported manifest/lockfile paths explicitly and disables dependency graph resolution to keep the ten-repository comparison quick and bounded. A zero-match result means no known advisory matched the extracted package data at that scan time; it does not prove that the project is secure. Review each advisory and affected dependency scope before acting.
 
-A “No known matches” result means no advisory matched the package data OSV-Scanner extracted at that scan time. It does not prove that the project is secure. A repository with no supported package data is shown as “No package data,” not as clean. The local model only summarizes scanner evidence; verify advisory details and remediation links before acting.
+See [supported manifests](https://google.github.io/osv-scanner/supported-languages-and-lockfiles/) and [OSV-Scanner JSON output](https://google.github.io/osv-scanner/output/). Repository source is not sent to Ollama; only compact scanner findings and repository metadata are used for local summaries. GitHub and OSV.dev are contacted to fetch repositories and vulnerability data.
