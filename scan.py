@@ -23,6 +23,7 @@ REPOS_DIR = ROOT / "repos"
 CACHE_DIR = ROOT / "cache"
 REPORT_DIR = ROOT / "reports"
 DEFAULT_MODEL = "qwen2.5:3b"
+DEFAULT_LM_STUDIO_MODEL = "deepseek-r1-distill-qwen-7b"
 POSITIVE_CONTROL_REPOS = {"david-wiggs/test-resolved-vulnerabilities-java"}
 CACHE_HOURS = 24
 SCAN_FORMAT_VERSION = 2
@@ -82,6 +83,15 @@ def ollama_tags(host: str) -> set[str]:
     except (OSError, urllib.error.URLError, json.JSONDecodeError) as exc:
         raise ScanError(f"Cannot reach Ollama at {host}. Start the Ollama app or run `ollama serve`. ({exc})") from exc
     return {model.get("name", "") for model in data.get("models", [])}
+
+
+def lm_studio_models(host: str) -> set[str]:
+    try:
+        with urllib.request.urlopen(f"{host.rstrip('/')}/models", timeout=5) as response:
+            data = json.load(response)
+    except (OSError, urllib.error.URLError, json.JSONDecodeError) as exc:
+        raise ScanError(f"Cannot reach LM Studio at {host}. Start its local server. ({exc})") from exc
+    return {model.get("id", "") for model in data.get("data", [])}
 
 
 def cache_is_fresh(cache: dict, commit: str, scanner_version: str) -> bool:
@@ -176,57 +186,123 @@ def normalize_scan_paths(scan: dict, repo_path: Path) -> None:
             pass
 
 
-def ollama_summary(host: str, model: str, repo: str, commit: str, package_count: int, findings: list[dict]) -> dict:
+def local_summary(provider: str, host: str, model: str, repo: str, commit: str,
+                  package_count: int, findings: list[dict]) -> dict:
     message = {
         "repository": repo,
         "commit": commit,
         "package_count": package_count,
-        "findings": findings[:40],
-        "truncated_findings": max(0, len(findings) - 40),
+        "finding_count": len(findings),
+        "findings": [
+            {key: finding[key] for key in ("id", "aliases", "package", "version", "severity_score", "fixed_versions", "osv_url")}
+            for finding in findings[:8]
+        ],
+        "additional_findings_not_shown": max(0, len(findings) - 8),
     }
+    if findings:
+        required_sentences = (
+            f"OSV-Scanner matched exactly {len(findings)} known advisories among {package_count} extracted package records. "
+            "These are dependency-version matches; they do not establish whether affected code is reachable at runtime, "
+            "so review dependency scope and the linked advisory details."
+        )
+    else:
+        required_sentences = (
+            f"OSV-Scanner found no known advisory matches among {package_count} extracted package records at scan time. "
+            "This bounded manifest scan is not a guarantee that the project has no security issues."
+        )
     prompt = (
-        "Summarize this dependency vulnerability scan in 3-5 concise sentences. "
-        "Use only the supplied scanner data. Do not claim the vulnerable code is reachable or exploitable; "
-        "say dependency presence is confirmed and runtime impact needs review. Mention the highest-priority "
-        "advisory IDs and available remediation versions. If findings is empty, say the scanner found no known "
-        "matches among the packages it extracted, not that the entire project is secure. Do not invent facts.\n\n"
+        "Return exactly these two report sentences, verbatim. Do not add any other text, analysis, tags, CVEs, versions, "
+        "or claims.\n\n"
+        + required_sentences
+        + "\n\nScan evidence (context only):\n"
         + json.dumps(message, ensure_ascii=False)
     )
-    payload = json.dumps({
-        "model": model,
-        "stream": False,
-        "messages": [
-            {"role": "system", "content": "You summarize software dependency scan results accurately and cautiously."},
-            {"role": "user", "content": prompt},
-        ],
-        "options": {"temperature": 0.1},
-    }).encode()
+    messages = [
+        {"role": "system", "content": "You summarize software dependency scan results accurately and cautiously. Give only the final concise report; do not include private reasoning or analysis tags."},
+        {"role": "user", "content": prompt},
+    ]
+    if provider == "ollama":
+        url = f"{host.rstrip('/')}/api/chat"
+        body = {"model": model, "stream": False, "messages": messages, "options": {"temperature": 0.1}}
+    else:
+        url = f"{host.rstrip('/')}/chat/completions"
+        body = {"model": model, "stream": False, "messages": messages, "temperature": 0.1, "max_tokens": 1024}
+    payload = json.dumps(body).encode()
     request = urllib.request.Request(
-        f"{host.rstrip('/')}/api/chat", data=payload,
+        url, data=payload,
         headers={"Content-Type": "application/json"}, method="POST",
     )
     try:
         with urllib.request.urlopen(request, timeout=600) as response:
             data = json.load(response)
-        content = data.get("message", {}).get("content", "").strip()
+        if provider == "ollama":
+            content = data.get("message", {}).get("content", "").strip()
+            usage = {
+                "prompt_tokens": data.get("prompt_eval_count", 0),
+                "completion_tokens": data.get("eval_count", 0),
+            }
+        else:
+            choice = (data.get("choices") or [{}])[0]
+            content = (choice.get("message") or {}).get("content", "").strip()
+            usage = data.get("usage") or {}
+            content = re.sub(r"<think>.*?</think>", "", content, flags=re.DOTALL).strip()
+            if "<think>" in content:
+                content = content.split("<think>", 1)[0].strip()
+            try:
+                parsed = json.loads(content)
+                if isinstance(parsed, dict) and isinstance(parsed.get("summary"), str):
+                    content = parsed["summary"].strip()
+            except json.JSONDecodeError:
+                pass
         if not content:
-            raise ScanError(f"Ollama returned an empty summary for {repo}.")
+            raise ScanError(f"{provider} returned an empty summary for {repo}.")
         return {
             "text": content,
-            "prompt_tokens": data.get("prompt_eval_count", 0),
-            "completion_tokens": data.get("eval_count", 0),
+            "prompt_tokens": usage.get("prompt_tokens", 0),
+            "completion_tokens": usage.get("completion_tokens", 0),
         }
     except (OSError, urllib.error.URLError, json.JSONDecodeError) as exc:
-        raise ScanError(f"Ollama request failed for {repo}: {exc}") from exc
+        raise ScanError(f"{provider} request failed for {repo}: {exc}") from exc
 
 
 def compact_for_model(package_count: int, findings: list[dict]) -> list[dict]:
-    return [{key: finding[key] for key in ("id", "aliases", "summary", "package", "version", "severity_score", "fixed_versions", "osv_url")}
-            for finding in findings[:40]]
+    return [{key: finding[key] for key in ("id", "aliases", "package", "version", "severity_score", "fixed_versions", "osv_url")}
+            for finding in findings[:8]]
 
 
-def analyze_repo(repo: str, path: Path, commit: str, scanner_version: str, model: str,
-                 host: str, refresh: bool, use_model: bool) -> dict:
+def evidence_checked_summary(candidate: str, package_count: int, findings: list[dict]) -> tuple[str, str]:
+    # Some local models echo the supplied context after the answer. Keep only
+    # the summary itself so prompt data does not leak into the published report.
+    text = re.split(r"\n\s*(?:Scan evidence \(context only\):|```json)", candidate.strip(), maxsplit=1)[0].strip()
+    unsafe = re.search(r"\b(?:secure|safe|exploitable|resolved|fixed|vulnerability-free|no vulnerabilities|no security concerns)\b", text, re.I)
+    ids_in_text = re.findall(r"\b(?:GHSA-[a-z0-9-]+|CVE-\d{4}-\d+)\b", text, re.I)
+    known_ids = {finding["id"].upper() for finding in findings}
+    known_ids.update(alias.upper() for finding in findings for alias in finding.get("aliases", []))
+    invented_id = any(item.upper() not in known_ids for item in ids_in_text)
+    if unsafe:
+        reason = "deterministic fallback (unsupported impact claim)"
+    elif invented_id:
+        reason = "deterministic fallback (advisory ID not in scanner data)"
+    elif findings and (str(len(findings)) not in text or "advisory" not in text.lower() or not re.search(r"reachab|runtime|version match", text, re.I)):
+        reason = "deterministic fallback (missing evidence or scope caveat)"
+    elif not findings and ("no known advisory matches" not in text.lower() or not re.search(r"does not prove|not prove|not a guarantee", text, re.I)):
+        reason = "deterministic fallback (missing clean-scan caveat)"
+    else:
+        return text, "passed evidence checks"
+
+    if findings:
+        fallback = (f"OSV-Scanner matched {len(findings)} known advisories among {package_count} extracted package records. "
+                    "These are dependency-version matches and do not establish runtime reachability; review module scope and linked advisories.")
+    elif package_count:
+        fallback = (f"OSV-Scanner found no known advisory matches among {package_count} extracted package records at scan time. "
+                    "This bounded scan does not prove that the project has no vulnerabilities.")
+    else:
+        fallback = "OSV-Scanner found no supported package data; this is not a clean scan."
+    return fallback, reason
+
+
+def analyze_repo(repo: str, path: Path, commit: str, scanner_version: str, provider: str,
+                 model: str, host: str, refresh: bool, refresh_summaries: bool, use_model: bool) -> dict:
     cache_path = CACHE_DIR / f"{repo.replace('/', '__')}.json"
     cache: dict = {}
     if cache_path.is_file():
@@ -269,15 +345,18 @@ def analyze_repo(repo: str, path: Path, commit: str, scanner_version: str, model
 
     package_count, findings = findings_from(scan)
     fingerprint = hashlib.sha256(json.dumps({"packages": package_count, "findings": findings}, sort_keys=True).encode()).hexdigest()
-    summary_cache_hit = use_model and cache.get("commit") == commit and cache.get("model") == model and cache.get("analysis_fingerprint") == fingerprint and cache.get("analysis")
+    model_key = f"{provider}/{model}" if use_model else "Ollama skipped (scan-only)"
+    summary_cache_hit = (use_model and not refresh_summaries and cache.get("commit") == commit and cache.get("model") == model_key
+                         and cache.get("analysis_fingerprint") == fingerprint and cache.get("analysis"))
     if summary_cache_hit:
         analysis = cache["analysis"]
         model_usage = {"prompt_tokens": 0, "completion_tokens": 0}
-        print(f"  Using cached Ollama summary for {repo}.", flush=True)
+        analysis_validation = cache.get("analysis_validation", "cached")
+        print(f"  Using cached {provider} summary for {repo}.", flush=True)
     elif use_model:
-        print(f"  Summarizing locally with {model}…", flush=True)
-        summary = ollama_summary(host, model, repo, commit, package_count, compact_for_model(package_count, findings))
-        analysis = summary["text"]
+        print(f"  Summarizing locally with {model_key}…", flush=True)
+        summary = local_summary(provider, host, model, repo, commit, package_count, compact_for_model(package_count, findings))
+        analysis, analysis_validation = evidence_checked_summary(summary["text"], package_count, findings)
         model_usage = {"prompt_tokens": summary["prompt_tokens"], "completion_tokens": summary["completion_tokens"]}
     else:
         if package_count == 0:
@@ -287,6 +366,7 @@ def analyze_repo(repo: str, path: Path, commit: str, scanner_version: str, model
         else:
             analysis = f"OSV-Scanner found no known advisory matches among {package_count} extracted package records at scan time. This does not establish that the repository is secure."
         model_usage = {"prompt_tokens": 0, "completion_tokens": 0}
+        analysis_validation = "deterministic (scan-only)"
 
     record = {
         "repository": repo,
@@ -303,10 +383,11 @@ def analyze_repo(repo: str, path: Path, commit: str, scanner_version: str, model
         "finding_count": len(findings),
         "findings": findings,
         "analysis": analysis,
+        "analysis_validation": analysis_validation,
         "model_usage": model_usage,
         "scan_cache_hit": scan_cache_hit,
         "summary_cache_hit": bool(summary_cache_hit),
-        "model": model,
+        "model": model_key,
         "analysis_fingerprint": fingerprint,
         "scan": scan,
         "status": "no_package_data" if package_count == 0 else ("findings" if findings else "no_known_matches"),
@@ -316,7 +397,7 @@ def analyze_repo(repo: str, path: Path, commit: str, scanner_version: str, model
     return record
 
 
-def markdown_report(records: list[dict], model: str, use_model: bool) -> str:
+def markdown_report(records: list[dict], model: str, use_model: bool, provider: str) -> str:
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     scanned = sum(record.get("status") != "error" for record in records)
     total_packages = sum(record.get("package_count", 0) for record in records)
@@ -325,6 +406,8 @@ def markdown_report(records: list[dict], model: str, use_model: bool) -> str:
     summary_hits = sum(bool(record.get("summary_cache_hit")) for record in records)
     prompt_tokens = sum(record.get("model_usage", {}).get("prompt_tokens", 0) for record in records)
     completion_tokens = sum(record.get("model_usage", {}).get("completion_tokens", 0) for record in records)
+    validated_summaries = sum(record.get("analysis_validation") == "passed evidence checks" for record in records)
+    summary_fallbacks = sum(str(record.get("analysis_validation", "")).startswith("deterministic fallback") for record in records)
     lines = [
         "# Ten-repository Java dependency security scan",
         "",
@@ -333,8 +416,10 @@ def markdown_report(records: list[dict], model: str, use_model: bool) -> str:
         "Vulnerability data: OSV-Scanner / OSV.dev",
         "",
         f"**Scorecard:** {scanned}/{len(records)} repositories scanned · {total_packages} package records · {total_findings} advisory matches · {scan_hits} OSV cache hits · {summary_hits} summary cache hits",
-        (f"**Cost per run:** $0.00 model API spend (Ollama runs locally; {prompt_tokens} prompt and {completion_tokens} completion tokens this run; hardware/electricity excluded)."
-         if use_model else "**Cost per run:** $0.00 in model/API charges (scan-only; Ollama was not invoked)."),
+        (f"**Cost per run:** $0.00 model API spend ({provider} runs locally; {prompt_tokens} prompt and {completion_tokens} completion tokens this run; hardware/electricity excluded)."
+         if use_model else "**Cost per run:** $0.00 in model/API charges (scan-only; no local model was invoked)."),
+        (f"**Summary guard:** {validated_summaries}/{len(records)} model summaries passed evidence checks; {summary_fallbacks} used deterministic fallback wording."
+         if use_model else "**Summary guard:** local model was skipped."),
         "",
         "| Repository | Commit | Manifests | Package records | Findings | Scan status | Cache |",
         "|---|---:|---:|---:|---:|---|---|",
@@ -363,16 +448,19 @@ def markdown_report(records: list[dict], model: str, use_model: bool) -> str:
                 fixed = ", ".join(finding.get("fixed_versions", [])) or "—"
                 lines.append(f"| [{title}]({finding['osv_url']}) | `{finding['package']}` | `{finding['version']}` | {score} | `{fixed}` | `{finding.get('source', '')}` |")
             lines.append("")
-    lines += ["## Scope and limits", "", "- Repositories are shallow-cloned from their default branches; results are tied to the commit shown above.", "- The score covers supported dependency manifests/lockfiles found in each repository. Maven dependency resolution is disabled to keep this ten-repo run quick; transitive dependencies are not included unless explicitly declared in a scanned file.", "- The scanner checks dependency advisories, not every source-code vulnerability or whether a vulnerable dependency path is reachable at runtime.", "- Repository source is not sent to Ollama. Only compact scanner findings and repository metadata are sent to the local Ollama server. GitHub and OSV.dev are contacted to fetch repositories and vulnerability data.", "- Results are cached for 24 hours per repository commit, scanner version, and scan format. Use `--refresh` to query OSV again.", ""]
+    lines += ["## Scope and limits", "", "- Repositories are shallow-cloned from their default branches; results are tied to the commit shown above.", "- The score covers supported dependency manifests/lockfiles found in each repository. Maven dependency resolution is disabled to keep this ten-repo run quick; transitive dependencies are not included unless explicitly declared in a scanned file.", "- The scanner checks dependency advisories, not every source-code vulnerability or whether a vulnerable dependency path is reachable at runtime.", "- Repository source is not sent to the local model. Only compact scanner findings and repository metadata are sent to the selected local provider. GitHub and OSV.dev are contacted to fetch repositories and vulnerability data.", "- Results are cached for 24 hours per repository commit, scanner version, and scan format. Use `--refresh` to query OSV again.", ""]
     return "\n".join(lines)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Scan ten Java repositories with OSV-Scanner and local Ollama.")
+    parser = argparse.ArgumentParser(description="Scan ten Java repositories with OSV-Scanner and a local model.")
     parser.add_argument("--refresh", action="store_true", help="ignore cached OSV results and query again")
-    parser.add_argument("--scan-only", action="store_true", help="skip Ollama and produce a deterministic OSV findings tally")
-    parser.add_argument("--model", default=os.environ.get("OLLAMA_MODEL", DEFAULT_MODEL), help=f"local Ollama model (default: {DEFAULT_MODEL})")
+    parser.add_argument("--refresh-summaries", action="store_true", help="run the local model for every repository, even when a summary is cached")
+    parser.add_argument("--scan-only", action="store_true", help="skip local inference and produce a deterministic OSV findings tally")
+    parser.add_argument("--provider", choices=("ollama", "lm-studio"), default=os.environ.get("LOCAL_MODEL_PROVIDER", "ollama"), help="local inference server (default: ollama)")
+    parser.add_argument("--model", help="model name/ID; defaults to qwen2.5:3b for Ollama or deepseek-r1-distill-qwen-7b for LM Studio")
     parser.add_argument("--ollama-host", default=os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434"))
+    parser.add_argument("--lm-studio-host", default=os.environ.get("LM_STUDIO_HOST", "http://127.0.0.1:1234/v1"))
     args = parser.parse_args()
 
     for command in ("git", "osv-scanner"):
@@ -384,27 +472,31 @@ def main() -> int:
     try:
         repositories = read_repositories()
         use_model = not args.scan_only
-        model = args.model if use_model else "Ollama skipped (scan-only)"
+        model = args.model or os.environ.get("OLLAMA_MODEL" if args.provider == "ollama" else "LM_STUDIO_MODEL") or (DEFAULT_MODEL if args.provider == "ollama" else DEFAULT_LM_STUDIO_MODEL)
+        host = args.ollama_host if args.provider == "ollama" else args.lm_studio_host
+        model_label = f"{args.provider}/{model}" if use_model else "Local model skipped (scan-only)"
         if use_model:
-            model_tags = ollama_tags(args.ollama_host)
-            if args.model not in model_tags:
-                raise ScanError(f"Ollama model '{args.model}' is not installed. Pull it with: ollama pull {args.model}")
+            model_tags = ollama_tags(host) if args.provider == "ollama" else lm_studio_models(host)
+            if model not in model_tags:
+                if args.provider == "ollama":
+                    raise ScanError(f"Ollama model '{model}' is not installed. Pull it with: ollama pull {model}")
+                raise ScanError(f"LM Studio model '{model}' is not available at {host}.")
         scanner_version = get_scanner_version()
-        mode = f"local Ollama model {args.model}" if use_model else "scan-only mode (Ollama skipped)"
+        mode = f"local {model_label}" if use_model else "scan-only mode (local inference skipped)"
         print(f"Scanning {len(repositories)} Java repositories with {scanner_version}; summaries use {mode}.\n", flush=True)
         records: list[dict] = []
         for index, repo in enumerate(repositories, 1):
             print(f"[{index}/{len(repositories)}] {repo}", flush=True)
             try:
                 path, commit = prepare_repo(repo)
-                record = analyze_repo(repo, path, commit, scanner_version, model, args.ollama_host, args.refresh, use_model)
+                record = analyze_repo(repo, path, commit, scanner_version, args.provider, model, host, args.refresh, args.refresh_summaries, use_model)
             except (ScanError, OSError) as exc:
-                record = {"repository": repo, "url": f"https://github.com/{repo}", "status": "error", "error": str(exc), "package_count": 0, "finding_count": 0, "findings": []}
+                record = {"repository": repo, "positive_control": repo in POSITIVE_CONTROL_REPOS, "url": f"https://github.com/{repo}", "status": "error", "error": str(exc), "package_count": 0, "finding_count": 0, "findings": []}
                 print(f"  Error: {exc}", file=sys.stderr, flush=True)
             records.append(record)
 
         REPORT_DIR.mkdir(parents=True, exist_ok=True)
-        report = markdown_report(records, model, use_model)
+        report = markdown_report(records, model_label, use_model, args.provider)
         (REPORT_DIR / "latest.md").write_text(report)
         (REPORT_DIR / "latest.json").write_text(json.dumps(records, indent=2, ensure_ascii=False) + "\n")
         print("\n" + report)

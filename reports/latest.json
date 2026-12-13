@@ -39,14 +39,15 @@
         "osv_url": "https://osv.dev/GHSA-c427-hjc3-wrfw"
       }
     ],
-    "analysis": "OSV-Scanner matched 1 known advisories among 15 extracted package records. Review the advisory links and fixed versions below.",
+    "analysis": "OSV-Scanner matched 1 known advisories among 15 extracted package records. These are dependency-version matches and do not establish runtime reachability; review module scope and linked advisories.",
+    "analysis_validation": "deterministic fallback (unsupported impact claim)",
     "model_usage": {
-      "prompt_tokens": 0,
-      "completion_tokens": 0
+      "prompt_tokens": 324,
+      "completion_tokens": 291
     },
     "scan_cache_hit": true,
     "summary_cache_hit": false,
-    "model": "Ollama skipped (scan-only)",
+    "model": "lm-studio/deepseek-r1-distill-qwen-7b",
     "analysis_fingerprint": "3472d6a2de99962b18caa9e113274a77aa4b83a714778bb901e9f36cbe01ec0c",
     "scan": {
       "results": [
@@ -568,14 +569,15 @@
     "package_count": 22,
     "finding_count": 0,
     "findings": [],
-    "analysis": "OSV-Scanner found no known advisory matches among 22 extracted package records at scan time. This does not establish that the repository is secure.",
+    "analysis": "OSV-Scanner found no known advisory matches among 22 extracted package records at scan time. This bounded manifest scan is not a guarantee that the project has no security issues.",
+    "analysis_validation": "passed evidence checks",
     "model_usage": {
-      "prompt_tokens": 0,
-      "completion_tokens": 0
+      "prompt_tokens": 184,
+      "completion_tokens": 274
     },
     "scan_cache_hit": true,
     "summary_cache_hit": false,
-    "model": "Ollama skipped (scan-only)",
+    "model": "lm-studio/deepseek-r1-distill-qwen-7b",
     "analysis_fingerprint": "87294d044d01688e7aede43d994e2d98dfbfb3fee522e0eaa0f70f1e338b5e1e",
     "scan": {
       "results": [
@@ -828,14 +830,15 @@
     "package_count": 26,
     "finding_count": 0,
     "findings": [],
-    "analysis": "OSV-Scanner found no known advisory matches among 26 extracted package records at scan time. This does not establish that the repository is secure.",
+    "analysis": "OSV-Scanner found no known advisory matches among 26 extracted package records at scan time. This bounded manifest scan is not a guarantee that the project has no security issues.",
+    "analysis_validation": "passed evidence checks",
     "model_usage": {
-      "prompt_tokens": 0,
-      "completion_tokens": 0
+      "prompt_tokens": 188,
+      "completion_tokens": 324
     },
     "scan_cache_hit": true,
     "summary_cache_hit": false,
-    "model": "Ollama skipped (scan-only)",
+    "model": "lm-studio/deepseek-r1-distill-qwen-7b",
     "analysis_fingerprint": "b71697f50f4213ab9062f0ec1992f1c332984e92cd8d5f3f28500f608d3f734b",
     "scan": {
       "results": [
@@ -2017,14 +2020,15 @@
         "osv_url": "https://osv.dev/GHSA-w37g-rhq8-7m4j"
       }
     ],
-    "analysis": "OSV-Scanner matched 38 known advisories among 10 extracted package records. Review the advisory links and fixed versions below.",
+    "analysis": "OSV-Scanner matched 38 known advisories among 10 extracted package records. These are dependency-version matches and do not establish runtime reachability; review module scope and linked advisories.",
+    "analysis_validation": "deterministic fallback (missing evidence or scope caveat)",
     "model_usage": {
-      "prompt_tokens": 0,
-      "completion_tokens": 0
+      "prompt_tokens": 1362,
+      "completion_tokens": 498
     },
     "scan_cache_hit": true,
     "summary_cache_hit": false,
-    "model": "Ollama skipped (scan-only)",
+    "model": "lm-studio/deepseek-r1-distill-qwen-7b",
     "analysis_fingerprint": "11d2f446871e678d06c89dc55dae86fd6a68fb2c708ac48e638464cf6c95ef80",
     "scan": {
       "results": [
@@ -12845,14 +12849,15 @@
     "package_count": 6,
     "finding_count": 0,
     "findings": [],
-    "analysis": "OSV-Scanner found no known advisory matches among 6 extracted package records at scan time. This does not establish that the repository is secure.",
+    "analysis": "OSV-Scanner found no known advisory matches among 6 extracted package records at scan time. This bounded manifest scan is not a guarantee that the project has no security issues.",
+    "analysis_validation": "passed evidence checks",
     "model_usage": {
-      "prompt_tokens": 0,
-      "completion_tokens": 0
+      "prompt_tokens": 181,
+      "completion_tokens": 287
     },
     "scan_cache_hit": true,
     "summary_cache_hit": false,
-    "model": "Ollama skipped (scan-only)",
+    "model": "lm-studio/deepseek-r1-distill-qwen-7b",
     "analysis_fingerprint": "ba36aada5d84ecd51ccdb726e4606baae5b56af9e22ccb1fa2fc531786643ae6",
     "scan": {
       "results": [
@@ -12956,14 +12961,15 @@
     "package_count": 11,
     "finding_count": 0,
     "findings": [],
-    "analysis": "OSV-Scanner found no known advisory matches among 11 extracted package records at scan time. This does not establish that the repository is secure.",
+    "analysis": "OSV-Scanner found no known advisory matches among 11 extracted package records at scan time. This bounded manifest scan is not a guarantee that the project has no security issues.",
+    "analysis_validation": "passed evidence checks",
     "model_usage": {
-      "prompt_tokens": 0,
-      "completion_tokens": 0
+      "prompt_tokens": 179,
+      "completion_tokens": 276
     },
     "scan_cache_hit": true,
     "summary_cache_hit": false,
-    "model": "Ollama skipped (scan-only)",
+    "model": "lm-studio/deepseek-r1-distill-qwen-7b",
     "analysis_fingerprint": "27b00b05ab25fa80e32b8c6c673a86a670221001695f0e68f87ac8ba7591e5dd",
     "scan": {
       "results": [
@@ -13116,14 +13122,15 @@
     "package_count": 8,
     "finding_count": 0,
     "findings": [],
-    "analysis": "OSV-Scanner found no known advisory matches among 8 extracted package records at scan time. This does not establish that the repository is secure.",
+    "analysis": "OSV-Scanner found no known advisory matches among 8 extracted package records at scan time. This bounded manifest scan is not a guarantee that the project has no security issues.",
+    "analysis_validation": "passed evidence checks",
     "model_usage": {
-      "prompt_tokens": 0,
-      "completion_tokens": 0
+      "prompt_tokens": 178,
+      "completion_tokens": 266
     },
     "scan_cache_hit": true,
     "summary_cache_hit": false,
-    "model": "Ollama skipped (scan-only)",
+    "model": "lm-studio/deepseek-r1-distill-qwen-7b",
     "analysis_fingerprint": "800bd159980056af6b0f7e24fdb47f3bdefd269f36bbf518fc930703e8aa9ce4",
     "scan": {
       "results": [
@@ -13596,14 +13603,15 @@
         "osv_url": "https://osv.dev/GHSA-ggg2-9786-hwc8"
       }
     ],
-    "analysis": "OSV-Scanner matched 14 known advisories among 542 extracted package records. Review the advisory links and fixed versions below.",
+    "analysis": "OSV-Scanner matched 14 known advisories among 542 extracted package records. These are dependency-version matches and do not establish runtime reachability; review module scope and linked advisories.",
+    "analysis_validation": "deterministic fallback (missing evidence or scope caveat)",
     "model_usage": {
-      "prompt_tokens": 0,
-      "completion_tokens": 0
+      "prompt_tokens": 1232,
+      "completion_tokens": 1023
     },
     "scan_cache_hit": true,
     "summary_cache_hit": false,
-    "model": "Ollama skipped (scan-only)",
+    "model": "lm-studio/deepseek-r1-distill-qwen-7b",
     "analysis_fingerprint": "9086b5195b319226db070d097032840548983f5041481aca276acf38f349580f",
     "scan": {
       "results": [
@@ -26068,14 +26076,15 @@
     "package_count": 4,
     "finding_count": 0,
     "findings": [],
-    "analysis": "OSV-Scanner found no known advisory matches among 4 extracted package records at scan time. This does not establish that the repository is secure.",
+    "analysis": "OSV-Scanner found no known advisory matches among 4 extracted package records at scan time. This bounded manifest scan is not a guarantee that the project has no security issues.",
+    "analysis_validation": "passed evidence checks",
     "model_usage": {
-      "prompt_tokens": 0,
-      "completion_tokens": 0
+      "prompt_tokens": 180,
+      "completion_tokens": 416
     },
     "scan_cache_hit": true,
     "summary_cache_hit": false,
-    "model": "Ollama skipped (scan-only)",
+    "model": "lm-studio/deepseek-r1-distill-qwen-7b",
     "analysis_fingerprint": "9a5e993c091b320849c3c6b7aac6277da153dfc0607cc4e2229c7055ebbdc956",
     "scan": {
       "results": [
@@ -26161,14 +26170,15 @@
     "package_count": 17,
     "finding_count": 0,
     "findings": [],
-    "analysis": "OSV-Scanner found no known advisory matches among 17 extracted package records at scan time. This does not establish that the repository is secure.",
+    "analysis": "OSV-Scanner found no known advisory matches among 17 extracted package records at scan time. This bounded manifest scan is not a guarantee that the project has no security issues.",
+    "analysis_validation": "passed evidence checks",
     "model_usage": {
-      "prompt_tokens": 0,
-      "completion_tokens": 0
+      "prompt_tokens": 182,
+      "completion_tokens": 294
     },
     "scan_cache_hit": true,
     "summary_cache_hit": false,
-    "model": "Ollama skipped (scan-only)",
+    "model": "lm-studio/deepseek-r1-distill-qwen-7b",
     "analysis_fingerprint": "9fe0096c4337d21c93bda3fc7970e8973180f3bd8195cfcc453526970b7f3211",
     "scan": {
       "results": [

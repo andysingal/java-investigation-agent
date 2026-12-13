@@ -1,11 +1,12 @@
 # Ten-repository Java dependency security scan
 
-Generated: 2026-12-13 10:47 UTC  
-Local model: `Ollama skipped (scan-only)`  
+Generated: 2026-12-13 11:50 UTC  
+Local model: `lm-studio/deepseek-r1-distill-qwen-7b`  
 Vulnerability data: OSV-Scanner / OSV.dev
 
 **Scorecard:** 10/10 repositories scanned · 661 package records · 53 advisory matches · 10 OSV cache hits · 0 summary cache hits
-**Cost per run:** $0.00 in model/API charges (scan-only; Ollama was not invoked).
+**Cost per run:** $0.00 model API spend (lm-studio runs locally; 4190 prompt and 3949 completion tokens this run; hardware/electricity excluded).
+**Summary guard:** 7/10 model summaries passed evidence checks; 3 used deterministic fallback wording.
 
 | Repository | Commit | Manifests | Package records | Findings | Scan status | Cache |
 |---|---:|---:|---:|---:|---|---|
@@ -29,7 +30,7 @@ Vulnerability data: OSV-Scanner / OSV.dev
 Commit: `61338287871b7d6bc65524631d11906a8fd1aa5d`  
 Scan time: 2026-12-13T09:32:21+00:00
 
-OSV-Scanner matched 1 known advisories among 15 extracted package records. Review the advisory links and fixed versions below.
+OSV-Scanner matched 1 known advisories among 15 extracted package records. These are dependency-version matches and do not establish runtime reachability; review module scope and linked advisories.
 
 | Advisory | Package | Version | CVSS vector | Fixed version | Source |
 |---|---|---:|---|---|---|
@@ -40,21 +41,21 @@ OSV-Scanner matched 1 known advisories among 15 extracted package records. Revie
 Commit: `1a87d2987d2cb7bd4247859db286b068cad1c40c`  
 Scan time: 2026-12-13T09:32:26+00:00
 
-OSV-Scanner found no known advisory matches among 22 extracted package records at scan time. This does not establish that the repository is secure.
+OSV-Scanner found no known advisory matches among 22 extracted package records at scan time. This bounded manifest scan is not a guarantee that the project has no security issues.
 
 ## spring-petclinic/spring-petclinic-rest
 
 Commit: `476026ae8bc519b197bc70d55f936b3c6449972d`  
 Scan time: 2026-12-13T09:32:29+00:00
 
-OSV-Scanner found no known advisory matches among 26 extracted package records at scan time. This does not establish that the repository is secure.
+OSV-Scanner found no known advisory matches among 26 extracted package records at scan time. This bounded manifest scan is not a guarantee that the project has no security issues.
 
 ## david-wiggs/test-resolved-vulnerabilities-java — positive control
 
 Commit: `51a33a236cf1c7d0971abf39e3e23f07b6648e3d`  
 Scan time: 2026-12-13T10:43:47+00:00
 
-OSV-Scanner matched 38 known advisories among 10 extracted package records. Review the advisory links and fixed versions below.
+OSV-Scanner matched 38 known advisories among 10 extracted package records. These are dependency-version matches and do not establish runtime reachability; review module scope and linked advisories.
 
 | Advisory | Package | Version | CVSS vector | Fixed version | Source |
 |---|---|---:|---|---|---|
@@ -102,28 +103,28 @@ OSV-Scanner matched 38 known advisories among 10 extracted package records. Revi
 Commit: `4aebf76b3dabfd8ebca48c610094186b6ce9d02e`  
 Scan time: 2026-12-13T09:32:35+00:00
 
-OSV-Scanner found no known advisory matches among 6 extracted package records at scan time. This does not establish that the repository is secure.
+OSV-Scanner found no known advisory matches among 6 extracted package records at scan time. This bounded manifest scan is not a guarantee that the project has no security issues.
 
 ## apache/commons-text
 
 Commit: `e11ec46d5cd8731e5f02568cdbaf752503a47204`  
 Scan time: 2026-12-13T09:32:40+00:00
 
-OSV-Scanner found no known advisory matches among 11 extracted package records at scan time. This does not establish that the repository is secure.
+OSV-Scanner found no known advisory matches among 11 extracted package records at scan time. This bounded manifest scan is not a guarantee that the project has no security issues.
 
 ## apache/commons-io
 
 Commit: `c70a6d1dd04f73de5663039ffcc7c04b70c11f80`  
 Scan time: 2026-12-13T09:32:43+00:00
 
-OSV-Scanner found no known advisory matches among 8 extracted package records at scan time. This does not establish that the repository is secure.
+OSV-Scanner found no known advisory matches among 8 extracted package records at scan time. This bounded manifest scan is not a guarantee that the project has no security issues.
 
 ## apache/logging-log4j2
 
 Commit: `d0f71b6b012e20ab418596d1032be91f39cc3bfb`  
 Scan time: 2026-12-13T09:32:48+00:00
 
-OSV-Scanner matched 14 known advisories among 542 extracted package records. Review the advisory links and fixed versions below.
+OSV-Scanner matched 14 known advisories among 542 extracted package records. These are dependency-version matches and do not establish runtime reachability; review module scope and linked advisories.
 
 | Advisory | Package | Version | CVSS vector | Fixed version | Source |
 |---|---|---:|---|---|---|
@@ -147,19 +148,19 @@ OSV-Scanner matched 14 known advisories among 542 extracted package records. Rev
 Commit: `86886b5856552ad9f2a1276521b39ca8d767da8a`  
 Scan time: 2026-12-13T09:32:51+00:00
 
-OSV-Scanner found no known advisory matches among 4 extracted package records at scan time. This does not establish that the repository is secure.
+OSV-Scanner found no known advisory matches among 4 extracted package records at scan time. This bounded manifest scan is not a guarantee that the project has no security issues.
 
 ## google/guava
 
 Commit: `c4f943ce26a7e84c3c37ddbe2e76116f88305541`  
 Scan time: 2026-12-13T09:32:56+00:00
 
-OSV-Scanner found no known advisory matches among 17 extracted package records at scan time. This does not establish that the repository is secure.
+OSV-Scanner found no known advisory matches among 17 extracted package records at scan time. This bounded manifest scan is not a guarantee that the project has no security issues.
 
 ## Scope and limits
 
 - Repositories are shallow-cloned from their default branches; results are tied to the commit shown above.
 - The score covers supported dependency manifests/lockfiles found in each repository. Maven dependency resolution is disabled to keep this ten-repo run quick; transitive dependencies are not included unless explicitly declared in a scanned file.
 - The scanner checks dependency advisories, not every source-code vulnerability or whether a vulnerable dependency path is reachable at runtime.
-- Repository source is not sent to Ollama. Only compact scanner findings and repository metadata are sent to the local Ollama server. GitHub and OSV.dev are contacted to fetch repositories and vulnerability data.
+- Repository source is not sent to the local model. Only compact scanner findings and repository metadata are sent to the selected local provider. GitHub and OSV.dev are contacted to fetch repositories and vulnerability data.
 - Results are cached for 24 hours per repository commit, scanner version, and scan format. Use `--refresh` to query OSV again.
